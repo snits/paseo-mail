@@ -16,7 +16,7 @@ sends, and checks the agent's status when it has no record of it.
   its status is `idle` and it is not archived. Otherwise the nudge is held.
 - A nudge is one line, sent with `agents.ref(id).send()`, which starts a normal turn:
   `[paseo-mail] You have N unread mail(s). Call mail_list to see them.` followed, for a named
-  agent, by the sender and quoted subject of the five newest unread mails (paseo-mail#04qv).
+  agent, by the quoted sender and subject of the five newest unread mails (paseo-mail#04qv).
 - Each mail records `nudgedAt`. A nudge goes out only if the agent has unread mail with no
   `nudgedAt`, and stamps every unread mail when it goes out. Mail the agent has read, or was
   already nudged about, never wakes it again. Only new mail does.

@@ -363,6 +363,16 @@ describe("idle nudge", () => {
     expect(paseo.sent[0]!.text).toBe(namedNudge(1, '"Bob: \\"x\\"; and 9 more.": "s"'));
   });
 
+  // Wrong: a sender with no name, title or agent id labelled "" or "null" or "undefined".
+  it("labels a sender with no name, title or agent id as paseo-mail", async () => {
+    const { mailer, paseo, store } = await pair();
+    await store.create(
+      mailOf({ id: "m_anon", from: { agentId: null, name: null, title: null, serverId: null }, to: { agentId: "bob-id", address: "bob", serverId: null }, subject: "Notice" }),
+    );
+    await mailer.nudge("bob-id");
+    expect(paseo.sent[0]!.text).toBe(namedNudge(1, '"paseo-mail": "Notice"'));
+  });
+
   // Wrong: folding only \s, which misses U+0085 (a line break) and leaves bidi and other control characters.
   it("folds NEL, bidi and control characters in a subject and a sender label", async () => {
     const { mailer, paseo } = await pair();

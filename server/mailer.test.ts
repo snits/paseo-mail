@@ -92,7 +92,7 @@ describe("alias required to read", () => {
     expect(await mailer.nudge("child-id")).toBe("nothing");
     await mailer.send(alice, ["child"], "More", "x");
     expect(await mailer.nudge("child-id")).toBe("sent");
-    expect(paseo.sent).toEqual([{ agentId: "child-id", text: namedNudge(2, 'alice: "Task"; alice: "More"') }]);
+    expect(paseo.sent).toEqual([{ agentId: "child-id", text: namedNudge(2, 'alice: "More"; alice: "Task"') }]);
   });
 
   it("requires a name, not a role, to read, and the mail is there once named", async () => {
@@ -273,7 +273,7 @@ describe("idle nudge", () => {
     await mailer.send(alice, ["bob"], "One", "1");
     await mailer.send(alice, ["bob"], "Two", "2");
     expect(await mailer.nudge("bob-id")).toBe("sent");
-    expect(paseo.sent).toEqual([{ agentId: "bob-id", text: namedNudge(2, 'alice: "One"; alice: "Two"') }]);
+    expect(paseo.sent).toEqual([{ agentId: "bob-id", text: namedNudge(2, 'alice: "Two"; alice: "One"') }]);
     mailer.onTurnStarted("bob-id");
     mailer.onTurnEnded("bob-id");
     expect(await mailer.nudge("bob-id")).toBe("nothing");
@@ -296,7 +296,7 @@ describe("idle nudge", () => {
     mailer.onTurnEnded("bob-id");
     await mailer.send(alice, ["bob"], "Two", "2");
     expect(await mailer.nudge("bob-id")).toBe("sent");
-    expect(paseo.sent.map((s) => s.text)).toEqual([namedNudge(1, 'alice: "One"'), namedNudge(2, 'alice: "One"; alice: "Two"')]);
+    expect(paseo.sent.map((s) => s.text)).toEqual([namedNudge(1, 'alice: "One"'), namedNudge(2, 'alice: "Two"; alice: "One"')]);
   });
 
   it("names the sender and subject of one unread mail, in full", async () => {
@@ -309,12 +309,12 @@ describe("idle nudge", () => {
   });
 
   // Wrong: listing every unread mail (no cap); capping but not saying how many more; capping at
-  // the wrong count (4 or 6 of 7); keeping the newest instead of the oldest five.
-  it("lists the first five unread mails and says how many more", async () => {
+  // the wrong count (4 or 6 of 7); keeping the oldest instead of the newest five (mail_list order).
+  it("lists the five newest unread mails and says how many more", async () => {
     const { mailer, paseo, alice } = await pair();
     for (let i = 1; i <= 7; i++) await mailer.send(alice, ["bob"], `s${i}`, "x");
     await mailer.nudge("bob-id");
-    expect(paseo.sent[0]!.text).toBe(namedNudge(7, 'alice: "s1"; alice: "s2"; alice: "s3"; alice: "s4"; alice: "s5"; and 2 more'));
+    expect(paseo.sent[0]!.text).toBe(namedNudge(7, 'alice: "s7"; alice: "s6"; alice: "s5"; alice: "s4"; alice: "s3"; and 2 more'));
   });
 
   // Positive control for the cap: exactly five lists all five and adds no "more".
@@ -322,7 +322,7 @@ describe("idle nudge", () => {
     const { mailer, paseo, alice } = await pair();
     for (let i = 1; i <= 5; i++) await mailer.send(alice, ["bob"], `s${i}`, "x");
     await mailer.nudge("bob-id");
-    expect(paseo.sent[0]!.text).toBe(namedNudge(5, 'alice: "s1"; alice: "s2"; alice: "s3"; alice: "s4"; alice: "s5"'));
+    expect(paseo.sent[0]!.text).toBe(namedNudge(5, 'alice: "s5"; alice: "s4"; alice: "s3"; alice: "s2"; alice: "s1"'));
   });
 
   // Wrong: passing the subject through raw, so a newline starts a fresh line of prompt text.
@@ -341,7 +341,7 @@ describe("idle nudge", () => {
     await mailer.send(alice, ["bob"], "a".repeat(80), "x");
     await mailer.send(alice, ["bob"], "b".repeat(81), "x");
     await mailer.nudge("bob-id");
-    expect(paseo.sent[0]!.text).toBe(namedNudge(2, `alice: "${"a".repeat(80)}"; alice: "${"b".repeat(79)}…"`));
+    expect(paseo.sent[0]!.text).toBe(namedNudge(2, `alice: "${"b".repeat(79)}…"; alice: "${"a".repeat(80)}"`));
   });
 
   // Wrong: wrapping the subject in quotes without escaping, so a subject can close the quote
@@ -423,7 +423,7 @@ describe("idle nudge", () => {
     await mailer.register(paseo.add("b"), { name: "bob" });
     for (let i = 0; i < 3; i++) await mailer.send(alice, ["bob"], `m${i}`, "x");
     await wait(60);
-    expect(paseo.sent).toEqual([{ agentId: "b", text: namedNudge(3, 'a: "m0"; a: "m1"; a: "m2"') }]);
+    expect(paseo.sent).toEqual([{ agentId: "b", text: namedNudge(3, 'a: "m2"; a: "m1"; a: "m0"') }]);
   });
 
   it("nudges held mail after a restart", async () => {

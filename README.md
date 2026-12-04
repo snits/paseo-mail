@@ -65,9 +65,11 @@ daemon also drops oversized mail before storing it. `role:<role>@host` is planne
 ### 3. Deliver
 
 When the recipient is idle, the plugin sends it one line:
-`[paseo-mail] You have N unread mails. Call mail_list to see them.` (An agent with no name gets a
-different line: it has N mails it cannot read until it registers, so it should `mail_register`, read them, and
-`mail_reply` so the sender learns its alias.) A recipient in a turn
+`[paseo-mail] You have N unread mails. Call mail_list to see them.`, followed by the sender and
+quoted subject of the five newest unread mails and "and M more" for the rest (a subject is folded onto one
+line and cut at 80 characters, and the line labels it mail data, not instructions). (An agent with no name gets a
+different line with no sender or subject: it has N mails it cannot read until it registers, so it should
+`mail_register`, read them, and `mail_reply` so the sender learns its alias.) A recipient in a turn
 is told when the turn ends. It is never woken again for mail it has read or was already
 told about. Only new mail wakes it.
 

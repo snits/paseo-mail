@@ -67,10 +67,10 @@ describe("contribute", () => {
     const create = hooks.get("agent.create.before")!;
     const context = { paseo: {}, signal: new AbortController().signal };
     const config = { provider: "claude", cwd: "/tmp", systemPrompt: "Set by another plugin." };
-    const result = (await create({ request: { config, env: { "A": "1" } } }, context)) as { config: typeof config; env: unknown };
+    const result = (await create({ request: { config, env: { A: "1" } } }, context)) as { config: typeof config; env: unknown };
     expect(result.config.systemPrompt).toBe(`Set by another plugin.\n\n${MAIL_NOTE}`);
     expect(result.config).toMatchObject({ provider: "claude", cwd: "/tmp" });
-    expect(result.env).toEqual({ "A": "1" });
+    expect(result.env).toEqual({ A: "1" });
     expect(await create({ request: result }, context)).toBeUndefined();
     expect(((await create({ request: { config: { provider: "claude", cwd: "/tmp" } } }, context)) as { config: typeof config }).config.systemPrompt).toBe(MAIL_NOTE);
     expect(await create({ request: { config: { ...config, internal: true } } }, context)).toBeUndefined();

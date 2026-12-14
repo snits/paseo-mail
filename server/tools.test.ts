@@ -56,6 +56,17 @@ describe("tools", () => {
     expect(named.structuredContent).toMatchObject({ sent: [{ to: "bob", via: "agent:b" }] });
   });
 
+  // A Codex spawn_agent child registering its own name renames the lead it runs inside.
+  it("warns when a registration replaces the caller's name, and names the old one", async () => {
+    const { call } = await tools();
+    expect((await call("mail_register", { name: "lead" }, "a")).text).not.toContain("no longer reaches you");
+    const renamed = await call("mail_register", { name: "child-review" }, "a");
+    expect(renamed.text).toContain("Name: child-review");
+    expect(renamed.text).toContain('Your previous name "lead" no longer reaches you');
+    expect(renamed.text).toContain('register "lead" again and return your report as your final message');
+    expect((await call("mail_register", { roles: ["qa"] }, "a")).text).not.toContain("no longer reaches you");
+  });
+
   it("returns refusals as tool errors", async () => {
     const { call } = await tools();
     const result = await call("mail_send", { to: "nobody", subject: "s", body: "b" }, "a");

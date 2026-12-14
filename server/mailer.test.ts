@@ -63,6 +63,23 @@ describe("send, list, read", () => {
     await expect(mailer.send(alice, ["alice"], "s", "b")).rejects.toThrow(/yourself/);
   });
 
+  // A Codex spawn_agent child runs its tool calls as the lead's Paseo agent, so mailing the lead is a self-send.
+  it("tells a self-sender that a subagent inside an agent shares its mailbox and returns its report as its final message", async () => {
+    const { mailer, alice } = await pair();
+    for (const to of ["alice", "agent:alice-id"]) {
+      await expect(mailer.send(alice, [to], "s", "b")).rejects.toThrow(/you cannot send mail to yourself.*shares that agent's mailbox.*return your report as your final message/s);
+    }
+  });
+
+  it("names the caller's live parent when the typed name is unknown", async () => {
+    const { mailer, paseo } = await pair();
+    const child = { ...paseo.add("child-id", { workspaceId: "w1" }), parentAgentId: "alice-id" };
+    await expect(mailer.send(child, ["alice-lead"], "s", "b")).rejects.toThrow(/no live agent is registered as "alice-lead".*The agent that created you is "alice" \(agent:alice-id\)/s);
+    paseo.archive("alice-id");
+    const error = await mailer.send(child, ["alice-lead"], "s", "b").catch((e: Error) => e.message);
+    expect(error).not.toContain("created you");
+  });
+
   it("gives one copy per agent when addresses overlap", async () => {
     const { mailer, alice, bob } = await pair();
     await mailer.register(bob, { roles: ["qa"] });

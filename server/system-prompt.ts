@@ -8,6 +8,7 @@ export const MAIL_NOTE = [
   "You MUST use mail_send (and mail_reply to answer) for all non-urgent communication with other agents. When the work is tracked in a kata issue, the issue thread is the record: put results, questions and decisions in a kata comment, and mail only the issue ref and what you need from the recipient.",
   "You MUST NOT interrupt another agent with a direct prompt (send_agent_prompt or similar) unless it is urgent: the agent is about to do something harmful, or your work is blocked right now and cannot wait for its next turn.",
   "Read your mail (mail_list, mail_read) when you are nudged about it or a tool result shows Unread: N; if you have not registered yet, register first.",
+  "A subagent started inside your session (Codex spawn_agent, Claude's Agent tool) shares your mailbox and name: if you are one, do not call mail_register and do not mail the agent that started you; return your report as your final message.",
 ].join("\n");
 
 /**

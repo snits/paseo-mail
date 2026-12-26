@@ -54,6 +54,14 @@ describe("withMailNote", () => {
     expect(withMailNote(earlier)).toBe(MAIL_NOTE);
   });
 
+  // Appending to a prompt that held an older note left two in it.
+  it("leaves one note, at the first one's place, when the prompt holds several", () => {
+    const [first, second] = [EARLIER_NOTES["0.1.0"], EARLIER_NOTES["0.3.0"]];
+    expect(withMailNote(`Before.\n\n${first}\n\nBetween.\n\n${second}\n\nAfter.`)).toBe(`Before.\n\n${MAIL_NOTE}\n\nBetween.\n\nAfter.`);
+    expect(withMailNote(`${first}\n\n${second}`)).toBe(MAIL_NOTE);
+    expect(withMailNote(`Before.\n\n${second}\n\n${MAIL_NOTE}`)).toBe(`Before.\n\n${MAIL_NOTE}`);
+  });
+
   it("uses the note alone when there is no prompt", () => {
     expect(withMailNote(undefined)).toBe(MAIL_NOTE);
     expect(withMailNote(null)).toBe(MAIL_NOTE);

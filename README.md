@@ -120,7 +120,7 @@ On Claude the tools show up as `mcp__paseo__mail_*`.
 ### The mail rule
 
 When the plugin is installed, every new agent gets a short rule appended to its system prompt
-(after whatever Paseo or other plugins set): register a name with `mail_register` before sending or reading mail; in a task that is
+(after whatever Paseo or other plugins set; an earlier copy of the rule is replaced): register a name with `mail_register` before sending or reading mail; in a task that is
 read-only or says not to message other agents, do not register unless mail arrives, and return the report in the
 final message; prefer names over `agent:<id>` once known; use
 `mail_send` / `mail_reply` for all non-urgent communication with other agents (updates,

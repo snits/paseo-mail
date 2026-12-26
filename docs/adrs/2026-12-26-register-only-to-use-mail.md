@@ -24,13 +24,15 @@ agent the schedule starts. Appending would give those agents both rules, which c
   final message.
 - The exception is mail that arrives for such an agent: it registers then, because
   `mail_list` and `mail_read` still refuse an agent with no name.
-- A subagent started inside an agent's session never registers. It returns its report as its
-  final message.
-- A note already in the prompt, from this or an earlier version, is replaced in place.
+- The note tells a subagent started inside an agent's session not to register, and to return its
+  report as its final message. `mail_register` still accepts the call, and warns when it replaces
+  a name.
+- If the prompt already holds notes, from this or an earlier version, the first is replaced in
+  place and the others are removed.
 
 ## Consequences
 
-- An agent that has not registered can be mailed only as `agent:<id>` and is not in
+- An agent that has registered neither a name nor a role can be mailed only as `agent:<id>` and is not in
   `mail_directory`. The note says that a parent reaches a new child that way.
 - An auto-review can still reject the registration of a read-only agent that was sent mail.
 - An agent that is already running keeps the note it was created with.

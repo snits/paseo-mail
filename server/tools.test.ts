@@ -67,6 +67,15 @@ describe("tools", () => {
     expect((await call("mail_register", { roles: ["qa"] }, "a")).text).not.toContain("no longer reaches you");
   });
 
+  it("passes the caller's parent on, so an unknown name is answered with the parent's address", async () => {
+    const { byName, paseo } = await tools();
+    const context = toolContext("a", "Alice");
+    const send = byName.mail_send!;
+    const result = await send.execute(send.input.parse({ to: "nobody", subject: "s", body: "b" }), { ...context, agent: { ...context.agent, parentAgentId: paseo.agents.get("b")!.id } });
+    expect(result.isError).toBe(true);
+    expect(result.text).toContain("This Paseo agent was created by agent:b");
+  });
+
   it("returns refusals as tool errors", async () => {
     const { call } = await tools();
     const result = await call("mail_send", { to: "nobody", subject: "s", body: "b" }, "a");

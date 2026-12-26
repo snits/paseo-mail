@@ -74,10 +74,12 @@ describe("send, list, read", () => {
   it("names the caller's live parent when the typed name is unknown", async () => {
     const { mailer, paseo } = await pair();
     const child = { ...paseo.add("child-id", { workspaceId: "w1" }), parentAgentId: "alice-id" };
-    await expect(mailer.send(child, ["alice-lead"], "s", "b")).rejects.toThrow(/no live agent is registered as "alice-lead".*The agent that created you is "alice" \(agent:alice-id\)/s);
+    await expect(mailer.send(child, ["alice-lead"], "s", "b")).rejects.toThrow(/no live agent is registered as "alice-lead".*This Paseo agent was created by "alice" \(agent:alice-id\)/s);
+    // A subagent inside the child gets the same hint, and that parent is not the agent that started it.
+    await expect(mailer.send(child, ["alice-lead"], "s", "b")).rejects.toThrow(/If you are a subagent started inside this agent.*do not mail its creator: return your report as your final message/s);
     paseo.archive("alice-id");
     const error = await mailer.send(child, ["alice-lead"], "s", "b").catch((e: Error) => e.message);
-    expect(error).not.toContain("created you");
+    expect(error).not.toContain("created by");
   });
 
   it("gives one copy per agent when addresses overlap", async () => {

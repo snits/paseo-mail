@@ -33,7 +33,7 @@ function renameWarning(previous: string | null, current: string | null): string 
   return `\nYour previous name "${previous}" no longer reaches you. If you are a subagent started inside another agent (Codex spawn_agent, Claude's Agent tool), you share its mailbox and have just renamed it: register "${previous}" again and return your report as your final message.`;
 }
 
-const NO_NAME_WARNING ="Note: you have no registered name, so recipients cannot reply to you by alias until you call mail_register { name }.";
+const NO_NAME_WARNING = "Note: you have no registered name, so recipients cannot reply to you by alias until you call mail_register { name }.";
 
 /** The recipient as the tools show it: name@host for a remote one, else the name its mail reaches. */
 function recipient(mailer: Mailer, d: Delivery): string | null {

@@ -259,13 +259,16 @@ export class Mailer {
     return [{ kind: "local", agentId: agent.id, registration, agent }];
   }
 
-  /** A sentence naming the address of the caller's live parent, or "" when it has none. */
+  /**
+   * A sentence naming the address of the caller's live parent, or "" when it has none. A subagent
+   * started inside the caller sees it too, and for it that parent is the wrong recipient.
+   */
   private async parentHint(caller: Caller): Promise<string> {
     if (!caller.parentAgentId) return "";
     const parent = await this.live(caller.parentAgentId);
     if (!parent) return "";
     const name = this.nameOf(parent.id);
-    return `. The agent that created you is ${name ? `"${name}" (agent:${parent.id})` : `agent:${parent.id}`}`;
+    return `. This Paseo agent was created by ${name ? `"${name}" (agent:${parent.id})` : `agent:${parent.id}`}. If you are a subagent started inside this agent (Codex spawn_agent, Claude's Agent tool), do not mail its creator: return your report as your final message`;
   }
 
   /** The last host directory snapshot; before the first successful refresh, an empty one. */

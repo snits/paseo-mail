@@ -6,7 +6,7 @@ import { UserError, type Caller, type Mail } from "./types";
 export const TOOL_NAMES = ["mail_register", "mail_directory", "mail_send", "mail_list", "mail_read", "mail_reply"];
 
 function caller(context: AgentToolContext): Caller {
-  return { id: context.agent.id, workspaceId: context.agent.workspaceId, title: context.agent.title };
+  return { id: context.agent.id, workspaceId: context.agent.workspaceId, title: context.agent.title, parentAgentId: context.agent.parentAgentId };
 }
 
 /** A party on a linked host, as an address that reaches it from here. */
@@ -22,6 +22,15 @@ function sender(mailer: Mailer, mail: Mail): string {
 
 function unreadLine(mailer: Mailer, agentId: string, unread: number): string {
   return mailer.hasName(agentId) ? `Unread: ${unread}` : `Unread: ${unread} (you cannot read mail until you register a name with mail_register)`;
+}
+
+/**
+ * A subagent started inside a Paseo agent registers as that agent, so a new name replaces the
+ * name the agent's lead handed out. Say so, and how to undo it.
+ */
+function renameWarning(previous: string | null, current: string | null): string {
+  if (previous === null || current === null || previous === current) return "";
+  return `\nYour previous name "${previous}" no longer reaches you. If you are a subagent started inside another agent (Codex spawn_agent, Claude's Agent tool), you share its mailbox and have just renamed it: register "${previous}" again and return your report as your final message.`;
 }
 
 const NO_NAME_WARNING = "Note: you have no registered name, so recipients cannot reply to you by alias until you call mail_register { name }.";
@@ -64,17 +73,18 @@ export function mailTools(mailer: Mailer): AgentToolDefinition[] {
       name: "mail_register",
       title: "Register a mail name and roles",
       description:
-        "Paseo Mail: claim the address other agents use to mail you. `name` is unique on this daemon (a-z, 0-9, '.', '_', '-'; an agent on a linked host can hold the same name, addressed as name@host); `roles` can be shared, and mail to `role:<role>` reaches every holder. You MUST register a name before you can read your mail. Given fields replace your current ones; `name: \"\"` releases your name, `roles: []` clears your roles. Call with no arguments to see your registration.",
+        "Paseo Mail: claim the address other agents use to mail you. `name` is unique on this daemon (a-z, 0-9, '.', '_', '-'; an agent on a linked host can hold the same name, addressed as name@host); `roles` can be shared, and mail to `role:<role>` reaches every holder. You MUST register a name before you can read your mail. Given fields replace your current ones; `name: \"\"` releases your name, `roles: []` clears your roles. Call with no arguments to see your registration. A subagent started inside another agent (Codex spawn_agent, Claude's Agent tool) shares that agent's registration: it must not call this, because a new name replaces the agent's name.",
       input: z.object({
         name: z.string().optional().describe("Your unique mail name, or \"\" to release it"),
         roles: z.array(z.string()).optional().describe("Roles you hold; replaces the current list"),
       }),
       execute: (input, context) =>
         run(mailer, context, async (me) => {
+          const previous = mailer.nameOf(me.id);
           const entry = await mailer.register(me, input);
           if (!entry) return { text: "You are not registered: other agents cannot mail you until you claim a name or a role.", data: { registration: null } };
           const roles = entry.roles.length ? entry.roles.map((role) => `role:${role}`).join(", ") : "none";
-          return { text: `Registered. Name: ${entry.name ?? "none"}. Roles: ${roles}.`, data: { registration: { name: entry.name, roles: entry.roles } } };
+          return { text: `Registered. Name: ${entry.name ?? "none"}. Roles: ${roles}.${renameWarning(previous, entry.name)}`, data: { registration: { name: entry.name, roles: entry.roles } } };
         }),
     }),
     defineAgentTool({

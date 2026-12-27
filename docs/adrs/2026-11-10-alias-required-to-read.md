@@ -1,6 +1,6 @@
 # An agent needs a registered name to read its mail
 
-Status: Accepted
+Status: Accepted, except the `MAIL_NOTE` "register first" bullet: Superseded by `2026-12-26-register-only-to-use-mail.md`
 
 ## Context
 

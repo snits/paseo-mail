@@ -81,6 +81,13 @@ export function nudgeText(unread: { sender: string; subject: string }[], named =
   return `[paseo-mail] Automatic notice from the Paseo Mail plugin installed on this daemon (your user enabled it; it is part of your toolset, not a request from another agent). You have ${mails} you cannot read until you register. This is expected of you: call the mail_register tool with a name that says what you do, then mail_list / mail_read, and mail_reply to each sender so it learns your alias. It is safe to do this even in the middle of other work; it takes a few seconds.`;
 }
 
+/**
+ * A subagent started inside a Paseo agent (Codex spawn_agent, Claude's Agent tool) calls the tools
+ * as that agent, so its mail to the agent that started it is a self-send. Tell it where its report goes.
+ */
+const SELF_SEND =
+  "you cannot send mail to yourself: that address is the Paseo agent you are running in. A subagent started inside an agent (Codex spawn_agent, Claude's Agent tool) shares that agent's mailbox and name, so mail cannot reach the agent that started it: return your report as your final message instead.";
+
 let lastStamp = 0;
 let counter = 0;
 
@@ -226,7 +233,7 @@ export class Mailer {
       if (id === "") throw new UserError('give an agent id after "agent:"');
       const agent = await this.live(id);
       if (!agent) throw new UserError(`no live agent has the id "${id}" (it does not exist or is archived)`);
-      if (agent.id === caller.id) throw new UserError("you cannot send mail to yourself");
+      if (agent.id === caller.id) throw new UserError(SELF_SEND);
       return [{ kind: "local", agentId: agent.id, registration: this.registry.get(agent.id) ?? null, agent }];
     }
     if (kind === "role") {
@@ -247,9 +254,21 @@ export class Mailer {
     const name = local;
     const registration = this.registry.holderOf(name);
     const agent = registration ? await this.live(registration.agentId) : null;
-    if (!registration || !agent) throw new UserError(`no live agent is registered as "${name}" (see mail_directory)`);
-    if (agent.id === caller.id) throw new UserError("you cannot send mail to yourself");
+    if (!registration || !agent) throw new UserError(`no live agent is registered as "${name}" (see mail_directory)${await this.parentHint(caller)}`);
+    if (agent.id === caller.id) throw new UserError(SELF_SEND);
     return [{ kind: "local", agentId: agent.id, registration, agent }];
+  }
+
+  /**
+   * A sentence naming the address of the caller's live parent, or "" when it has none. A subagent
+   * started inside the caller sees it too, and for it that parent is the wrong recipient.
+   */
+  private async parentHint(caller: Caller): Promise<string> {
+    if (!caller.parentAgentId) return "";
+    const parent = await this.live(caller.parentAgentId);
+    if (!parent) return "";
+    const name = this.nameOf(parent.id);
+    return `. This Paseo agent was created by ${name ? `"${name}" (agent:${parent.id})` : `agent:${parent.id}`}. If you are a subagent started inside this agent (Codex spawn_agent, Claude's Agent tool), do not mail its creator: return your report as your final message`;
   }
 
   /** The last host directory snapshot; before the first successful refresh, an empty one. */
@@ -298,7 +317,12 @@ export class Mailer {
 
   /** Whether the agent has a registered name (a role alone does not count): required to read mail. */
   hasName(agentId: string): boolean {
-    return this.registry.get(agentId)?.name != null;
+    return this.nameOf(agentId) !== null;
+  }
+
+  /** The agent's registered name, or null. */
+  nameOf(agentId: string): string | null {
+    return this.registry.get(agentId)?.name ?? null;
   }
 
   /** Refuses reading to an agent with no name (docs/adrs/2026-11-10-alias-required-to-read.md). */

@@ -1,6 +1,6 @@
 # Mail rule in new agents' system prompt
 
-Status: Accepted
+Status: Accepted, except the "claim a name first" bullet and "A prompt that already contains the rule is left as it is": Superseded by `2026-12-26-register-only-to-use-mail.md`
 
 ## Context
 

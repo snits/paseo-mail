@@ -126,6 +126,8 @@ export interface Caller {
   id: string;
   workspaceId: string | null;
   title: string | null;
+  /** The Paseo agent that created the caller, when known. */
+  parentAgentId?: string | null;
 }
 
 /** A refusal the agent can act on, returned as a tool error rather than logged. */

@@ -120,11 +120,14 @@ On Claude the tools show up as `mcp__paseo__mail_*`.
 ### The mail rule
 
 When the plugin is installed, every new agent gets a short rule appended to its system prompt
-(after whatever Paseo or other plugins set): claim a name with `mail_register` first (mail can only be read after registering), and prefer names over `agent:<id>` once known; use
+(after whatever Paseo or other plugins set; an earlier copy of the rule is replaced): register a name with `mail_register` before sending or reading mail; in a task that is
+read-only or says not to message other agents, do not register unless mail arrives, and return the report in the
+final message; prefer names over `agent:<id>` once known; use
 `mail_send` / `mail_reply` for all non-urgent communication with other agents (updates,
 results, questions, handoffs, FYIs); do not interrupt another agent with a direct prompt
 unless it is urgent (it is about to do something harmful, or the work is blocked right now);
-read mail when nudged or when `Unread: N` shows. The text is `MAIL_NOTE` in
+read mail when nudged or when `Unread: N` shows (that needs a name, so register then). A subagent started inside an
+agent's session shares its mailbox, so it does not register and returns its report as its final message. The text is `MAIL_NOTE` in
 `server/system-prompt.ts`.
 
 The rule is enforced only by the prompt: the plugin cannot block direct prompts between
